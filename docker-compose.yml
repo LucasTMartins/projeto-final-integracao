@@ -1,0 +1,65 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pedidos_db
+    environment:
+      POSTGRES_USER: pedidos
+      POSTGRES_PASSWORD: pedidos123
+      POSTGRES_DB: pedidos_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pedidos"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: pedidos_mq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: pedidos_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://pedidos:pedidos123@postgres:5432/pedidos_db
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      PORT: 4000
+      NODE_ENV: development
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    container_name: pedidos_frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: http://localhost:4000/api/v1
+      VITE_GRAPHQL_URL: http://localhost:4000/graphql
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
