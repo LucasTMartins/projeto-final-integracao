@@ -66,4 +66,54 @@ router.get('/:id', ctrl.buscarPorId);
  */
 router.post('/', ctrl.criar);
 
+/**
+ * @swagger
+ * /clientes/{id}:
+ *   put:
+ *     summary: Atualiza cliente
+ *     tags: [Clientes]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [nome]
+ *             properties:
+ *               nome:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Cliente atualizado
+ *       404:
+ *         description: Cliente não encontrado
+ */
+router.put('/:id', ctrl.atualizar);
+
+/**
+ * @swagger
+ * /clientes/{id}:
+ *   delete:
+ *     summary: Remove cliente
+ *     tags: [Clientes]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Cliente removido
+ *       404:
+ *         description: Cliente não encontrado
+ */
+router.delete('/:id', ctrl.deletar);
+
 module.exports = router;

@@ -71,4 +71,58 @@ router.get('/:id', ctrl.buscarPorId);
  */
 router.post('/', ctrl.criar);
 
+/**
+ * @swagger
+ * /produtos/{id}:
+ *   put:
+ *     summary: Atualiza produto
+ *     tags: [Produtos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [descricao, valor]
+ *             properties:
+ *               descricao:
+ *                 type: string
+ *               valor:
+ *                 type: number
+ *               estoque:
+ *                 type: integer
+ *     responses:
+ *       200:
+ *         description: Produto atualizado
+ *       404:
+ *         description: Produto não encontrado
+ */
+router.put('/:id', ctrl.atualizar);
+
+/**
+ * @swagger
+ * /produtos/{id}:
+ *   delete:
+ *     summary: Remove produto
+ *     tags: [Produtos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Produto removido
+ *       404:
+ *         description: Produto não encontrado
+ */
+router.delete('/:id', ctrl.deletar);
+
 module.exports = router;

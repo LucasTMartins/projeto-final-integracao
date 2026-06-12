@@ -27,4 +27,22 @@ async function criar(req, res, next) {
   }
 }
 
-module.exports = { listar, buscarPorId, criar };
+async function atualizar(req, res, next) {
+  try {
+    const produto = await produtoService.atualizar(req.params.id, req.body);
+    res.json(produto);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function deletar(req, res, next) {
+  try {
+    await produtoService.deletar(req.params.id);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { listar, buscarPorId, criar, atualizar, deletar };

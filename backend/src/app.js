@@ -20,6 +20,8 @@ app.use(express.json());
 app.use('/api/v1/clientes', require('./routes/clientes'));
 app.use('/api/v1/produtos', require('./routes/produtos'));
 app.use('/api/v1/pedidos', require('./routes/pedidos'));
+app.use('/api/v1/notificacoes', require('./routes/notificacoes'));
+app.use('/api/v1/notas-fiscais', require('./routes/notasFiscais'));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 

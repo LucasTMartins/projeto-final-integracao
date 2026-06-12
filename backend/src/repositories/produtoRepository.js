@@ -25,4 +25,20 @@ async function decrementarEstoque(id, quantidade) {
   );
 }
 
-module.exports = { findAll, findById, create, decrementarEstoque };
+async function update(id, { descricao, valor, estoque }) {
+  const { rows } = await db.query(
+    'UPDATE produtos SET descricao=$1, valor=$2, estoque=$3 WHERE id=$4 RETURNING *',
+    [descricao, valor, estoque, id]
+  );
+  return rows[0] || null;
+}
+
+async function remove(id) {
+  const { rows } = await db.query(
+    'DELETE FROM produtos WHERE id=$1 RETURNING *',
+    [id]
+  );
+  return rows[0] || null;
+}
+
+module.exports = { findAll, findById, create, decrementarEstoque, update, remove };

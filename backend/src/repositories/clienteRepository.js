@@ -18,4 +18,20 @@ async function create(nome) {
   return rows[0];
 }
 
-module.exports = { findAll, findById, create };
+async function update(id, nome) {
+  const { rows } = await db.query(
+    'UPDATE clientes SET nome=$1 WHERE id=$2 RETURNING *',
+    [nome, id]
+  );
+  return rows[0] || null;
+}
+
+async function remove(id) {
+  const { rows } = await db.query(
+    'DELETE FROM clientes WHERE id=$1 RETURNING *',
+    [id]
+  );
+  return rows[0] || null;
+}
+
+module.exports = { findAll, findById, create, update, remove };

@@ -2,30 +2,98 @@ import { useState } from 'react';
 
 const GRAPHQL_URL = import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:4000/graphql';
 
-const QUERY_PADRAO = `query {
+const QUERIES_PRONTAS = [
+  {
+    label: 'Listar Pedidos',
+    desc: 'Todos os pedidos com itens e valorTotal',
+    query: `query {
   pedidos {
     id
-    cliente {
-      nome
-    }
+    cliente { nome }
     status
     urgente
     valorTotal
     itens {
-      produto {
-        descricao
-      }
+      produto { descricao }
       quantidade
       valorTotal
     }
   }
-}`;
+}`,
+  },
+  {
+    label: 'Buscar Pedido',
+    desc: 'Pedido específico por ID',
+    query: `query {
+  pedido(id: "1") {
+    id
+    cliente { nome }
+    status
+    urgente
+    valorTotal
+    itens {
+      produto { descricao }
+      quantidade
+      valorTotal
+    }
+  }
+}`,
+  },
+  {
+    label: 'Listar Clientes',
+    desc: 'Todos os clientes cadastrados',
+    query: `query {
+  clientes {
+    id
+    nome
+  }
+}`,
+  },
+  {
+    label: 'Listar Produtos',
+    desc: 'Todos os produtos com estoque',
+    query: `query {
+  produtos {
+    id
+    descricao
+    valor
+    estoque
+  }
+}`,
+  },
+  {
+    label: 'Criar Pedido',
+    desc: 'Mutation — cria novo pedido',
+    query: `mutation {
+  criarPedido(input: {
+    id_cliente: 1
+    urgente: false
+    itens: [{ id_produto: 1, quantidade: 2 }]
+  }) {
+    id
+    status
+    valorTotal
+  }
+}`,
+  },
+  {
+    label: 'Atualizar Status',
+    desc: 'Mutation — aprova ou cancela pedido',
+    query: `mutation {
+  atualizarStatusPedido(id: "1", status: "APROVADO") {
+    id
+    status
+  }
+}`,
+  },
+];
 
 export default function GraphQLPage() {
-  const [query, setQuery] = useState(QUERY_PADRAO);
+  const [query, setQuery] = useState(QUERIES_PRONTAS[0].query);
   const [resultado, setResultado] = useState('');
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
+  const [querySelecionada, setQuerySelecionada] = useState(0);
 
   async function executar() {
     setErro('');
@@ -50,37 +118,85 @@ export default function GraphQLPage() {
     }
   }
 
+  function selecionarQuery(i) {
+    setQuerySelecionada(i);
+    setQuery(QUERIES_PRONTAS[i].query);
+    setResultado('');
+    setErro('');
+  }
+
   return (
-    <div style={{ padding: '1rem' }}>
-      <h2>GraphQL Explorer</h2>
-      <p style={{ color: '#666', fontSize: '0.9rem' }}>
-        Playground completo também disponível em{' '}
-        <a href="http://localhost:4000/graphql" target="_blank" rel="noreferrer">
-          http://localhost:4000/graphql
+    <div className="page">
+      <div className="page-header">
+        <h1>GraphQL Explorer</h1>
+        <a
+          href="http://localhost:4000/graphql"
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-ghost btn-sm"
+        >
+          Abrir Playground ↗
         </a>
-      </p>
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: '300px' }}>
-          <label><strong>Query / Mutation</strong></label>
-          <textarea
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            style={{ display: 'block', width: '100%', height: '300px', fontFamily: 'monospace', fontSize: '0.9rem', padding: '0.5rem', marginTop: '0.4rem' }}
-          />
-          <button onClick={executar} disabled={carregando} style={{ marginTop: '0.5rem', padding: '0.5rem 1rem' }}>
-            {carregando ? 'Executando...' : '▶ Executar'}
-          </button>
+      </div>
+
+      <div className="gql-layout">
+        <div>
+          <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-muted)', marginBottom: 8 }}>
+            Queries prontas
+          </p>
+          <div className="gql-queries-panel">
+            {QUERIES_PRONTAS.map((q, i) => (
+              <div
+                key={i}
+                className="gql-query-card"
+                style={i === querySelecionada ? { borderColor: 'var(--color-accent)', background: '#fff8ee' } : {}}
+                onClick={() => selecionarQuery(i)}
+              >
+                <strong>{q.label}</strong>
+                <span>{q.desc}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div style={{ flex: 1, minWidth: '300px' }}>
-          <label><strong>Resultado</strong></label>
-          {erro && (
-            <pre style={{ background: '#fdd', padding: '0.5rem', whiteSpace: 'pre-wrap', marginTop: '0.4rem' }}>{erro}</pre>
-          )}
-          {resultado && (
-            <pre style={{ background: '#f4f4f4', padding: '0.5rem', whiteSpace: 'pre-wrap', overflow: 'auto', height: '300px', marginTop: '0.4rem' }}>
-              {resultado}
-            </pre>
-          )}
+
+        <div className="gql-editor-area">
+          <div className="card" style={{ padding: 0 }}>
+            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-muted)' }}>Query / Mutation</span>
+              <button className="btn btn-primary btn-sm" onClick={executar} disabled={carregando}>
+                {carregando ? <><span className="spinner" /> Executando...</> : '▶ Executar'}
+              </button>
+            </div>
+            <textarea
+              className="gql-textarea"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              style={{ borderRadius: 0, border: 'none', borderBottom: '1px solid var(--color-border)', minHeight: 220 }}
+            />
+            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--color-border)' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-muted)' }}>Resultado</span>
+            </div>
+            {!resultado && !erro && !carregando && (
+              <div style={{ padding: 24, textAlign: 'center', color: 'var(--color-text-muted)', fontSize: 13 }}>
+                Execute uma query para ver o resultado
+              </div>
+            )}
+            {carregando && (
+              <div style={{ padding: 24, textAlign: 'center' }}>
+                <span className="spinner spinner-dark" />
+              </div>
+            )}
+            {erro && (
+              <div className="gql-result" style={{ borderRadius: 0, background: '#2d1010', color: '#fca5a5' }}>
+                {erro}
+              </div>
+            )}
+            {resultado && (
+              <div className="gql-result" style={{ borderRadius: 0 }}>
+                {resultado}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
